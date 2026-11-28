@@ -294,6 +294,11 @@ public class Partie {
             List<ObjetDuJeu> tousLesObjets = new ArrayList<>();
             tousLesObjets.add(gontrand);
             tousLesObjets.addAll(poissonEnnemis);
+            tousLesObjets.addAll(projectiles);
+
+            if (baril != null) {
+                tousLesObjets.add(baril);
+            }
 
             for (ObjetDuJeu objet : tousLesObjets) {
                 var coordonEcran = camera.coordoEcran(objet.position);
