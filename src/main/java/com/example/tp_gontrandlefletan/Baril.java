@@ -60,6 +60,18 @@ public class Baril extends ObjetDuJeu{
 
         return false;//sinon, toucherGontrand est false
     }
+
+    public void nouveauBaril(double largeurNiveau) {
+
+        double x = largeurNiveau * (0.2 + Math.random() * 0.6);//pos entre 1/5 et 4/5 au hasard
+        double y = (MainJavaFX.HEIGHT - taille.getY()) / 2;
+
+        position = new Point2D(x, y);
+
+        tempsEcoule = 0;
+        utilise = false;
+        image = new Image("baril.png");
+    }
 }
 
 

@@ -271,6 +271,8 @@ public class Partie {
         gontrand.setVies(4);
         camera.setPositionCamera(new Point2D(0,0));
         tempsAffichageNiveau = 4;
+        baril = new Baril(new Point2D(0, 0));//initialiser nouveau baril
+        baril.nouveauBaril(LARGEUR_NIVEAU);//placer selon la methode nouveauBaril
 
     }
 
