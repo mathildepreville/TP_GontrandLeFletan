@@ -288,14 +288,20 @@ public class Partie {
     public void drawDebug(GraphicsContext context){
         if(modeDebug){
             context.setStroke(Color.YELLOW);
-            context.strokeLine(MainJavaFX.WIDTH*0.2,0,MainJavaFX.WIDTH*0.2,MainJavaFX.HEIGHT);
+            context.setFill(Color.YELLOW);
+            context.setFont(Font.font("Arial", 12));
             context.setLineWidth(3);
+            context.strokeLine(
+                    MainJavaFX.WIDTH*0.2,
+                    0,
+                    MainJavaFX.WIDTH*0.2,
+                    MainJavaFX.HEIGHT
+            );
 
             List<ObjetDuJeu> tousLesObjets = new ArrayList<>();
             tousLesObjets.add(gontrand);
             tousLesObjets.addAll(poissonEnnemis);
             tousLesObjets.addAll(projectiles);
-
             if (baril != null) {
                 tousLesObjets.add(baril);
             }
@@ -310,6 +316,27 @@ public class Partie {
                         img.getHeight()
                 );
             }
+
+
+            double pourcentage = gontrand.getPosition().getX() / LARGEUR_NIVEAU * 100;
+
+            context.fillText(
+                    "Poissons ennemis : " + poissonEnnemis.size(),
+                    20,
+                    60
+            );
+
+            context.fillText(
+                    "Projectiles : " + projectiles.size(),
+                    20,
+                    75
+            );
+
+            context.fillText(
+                    String.format("Niveau parcouru : %.1f %%", pourcentage),
+                    20,
+                    90
+            );//placer le texte de debuguage en dessous de la barre de vie
         }
 
     }
