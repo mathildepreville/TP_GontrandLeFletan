@@ -207,6 +207,8 @@ public class MainJavaFX extends Application {
         paneJeu.getChildren().add(canvas);
 
         stage.setTitle("Gontrand le flétan");
+        stage.setResizable(false);
+        stage.getIcons().add(new Image("gontrand.png"));
 
         stage.setScene(sceneMenu);
         stage.show();

@@ -454,23 +454,6 @@ public class Partie {
         double chargePoisson = -900;
 
         for (PoissonEnnemi poisson : poissons) {
-
-            // Position du centre du poisson à l'écran
-            Point2D positionEcran = camera.coordoEcran(poisson.getCentre());
-            // Vérifier si le poisson est visible
-            if (
-                    positionEcran.getX() < 0 ||
-                    positionEcran.getX() > MainJavaFX.WIDTH ||
-                    positionEcran.getY() < 0 ||
-                    positionEcran.getY() > MainJavaFX.HEIGHT) {
-                //il faut que le poisson soit visible dans la camera
-                //pour calculer son champ electrique, sinon les sardines risques de reculer
-                //ici cest les conditions sil nest plus a lecran
-
-                continue;//passer au prochain poisson sans calculer le champ électrique de celui-ci
-            }
-
-
             Point2D direction = position.subtract(poisson.getCentre());
 
             double distance = Math.max(1, direction.magnitude()); //calculer la distance entre le centre du poisson et la boîte de sardines(jamais sous 1)
