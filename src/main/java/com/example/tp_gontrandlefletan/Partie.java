@@ -108,7 +108,7 @@ public class Partie {
             //Faire la caméra suivre gontrand
             camera.suivre(gontrand);
 
-            // Empêche gontrand de soritr de l'écran
+            // Empêche gontrand de sortir de l'écran
             if(gontrand.getGauche()<camera.getPositionCamera().getX()){
                 gontrand.setPosition(new Point2D(camera.getPositionCamera().getX(),gontrand.getPosition().getY()));
             }
@@ -166,7 +166,7 @@ public class Partie {
 
                 } else {
 
-                    projectile.update(deltaTemps);//update le reste des projectils en appelant leur methode update respective
+                    projectile.update(deltaTemps);//update le reste des projectiles en appelant leur methode update respective
                 }
             }
             verifierCollisionsProjectiles();
@@ -331,7 +331,7 @@ public class Partie {
         //reset temps affichage
         tempsAffichageNiveau = 4;
 
-        //cree un baril a chauque niveau
+        //cree un baril a chaque niveau
         double x = LARGEUR_NIVEAU * (0.2 + rnd.nextDouble() * 0.6);//pos entre 1/5 et 4/5 au hasard
         double y = (MainJavaFX.HEIGHT - 83.0) / 2.0;
 
@@ -471,7 +471,7 @@ public class Partie {
                 }
             }
 
-            //Acceleration resultante pour chaque boite de sardines
+            //Acceleration résultante pour chaque boite de sardines
             for(Projectile projectile: projectiles){
                 if(projectile instanceof BoiteSardines boiteSardines){
                     var positionEcran = camera.coordoEcran(boiteSardines.getCentre());
@@ -605,7 +605,7 @@ public class Partie {
 
             Point2D direction = position.subtract(poisson.getCentre());
 
-            double distance = Math.max(1, direction.magnitude()); //calculer la distance entre le centre du poisson et la boîte de sardines(jamais sous 1)
+            double distance = Math.max(1, direction.magnitude()); //calculer la distance entre le centre du poisson et la boîte de sardines (jamais sous 1)
             //direction.magnitude() Calcule la longueur du vecteur direction
             double module = k * Math.abs(chargePoisson) / (distance * distance);// Ei= (k|qi|)/r^2
 
