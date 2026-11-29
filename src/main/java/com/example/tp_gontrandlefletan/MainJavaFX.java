@@ -40,12 +40,6 @@ public class MainJavaFX extends Application {
 
         sceneJeu.setOnKeyPressed(e-> {
             Input.setKeyPressed(e.getCode(), true);
-            if (e.getCode() == KeyCode.SPACE) {
-                partie.lancerProjectile();//lance un projectile lorsque espace est cliquer
-                //avec polymorphisme
-            }
-
-
         });
 
         sceneJeu.setOnKeyReleased(e->Input.setKeyPressed(e.getCode(),false));
@@ -76,12 +70,16 @@ public class MainJavaFX extends Application {
 
 
         var btnJouer = new Button("Jouer!");
+        // Évite que la touche espace active automatiquement ce bouton.
+        btnJouer.setFocusTraversable(false);
         btnJouer.setOnAction(e -> {
             partie = new Partie();
             stage.setScene(sceneJeu);//ouvre scene jouer
         });
 
         var btnInfo = new Button("Infos");
+        // Évite que la touche espace active automatiquement ce bouton.
+        btnInfo.setFocusTraversable(false);
 
         // Images des poissons ennemis dans un tableau pour que la liste puisse etre parcouru aléatoirement
         String[] poissons = {
@@ -129,7 +127,7 @@ public class MainJavaFX extends Application {
 
         // Escape ferme le programme lorsqu'on est dans la scene du menu principal
         sceneMenu.setOnKeyPressed(e -> {
-            if (e.getCode().toString().equals("ESCAPE")) {
+            if (e.getCode()==KeyCode.SPACE) {
                 stage.close();
             }
         });
@@ -173,9 +171,17 @@ public class MainJavaFX extends Application {
 
         // Bouton retour
         var btnRetour = new Button("Retour");
+        // Évite que la touche espace active automatiquement ce bouton
+        btnInfo.setFocusTraversable(false);
 
         btnRetour.setOnAction(e -> {
             stage.setScene(sceneMenu);
+        });
+
+        btnRetour.setOnKeyPressed(e->{
+            if(e.getCode() == KeyCode.SPACE){
+                stage.setScene(sceneMenu);
+            }
         });
 
         //Organisation des élémentas

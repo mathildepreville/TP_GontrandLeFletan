@@ -11,10 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static com.example.tp_gontrandlefletan.BoiteSardines.CHARGE;
 
 public class Partie {
 
+    private Image imageProjectileActuel;
     private ArrayList<Decor> decors;
     private Color couleurFond;
     private boolean retourAccueil = false;
@@ -27,6 +27,11 @@ public class Partie {
     private static final double LARGEUR_NIVEAU = MainJavaFX.WIDTH*8;
     private boolean modeDebug = false;
     private boolean dAvant = false;
+    private boolean rAvant = false;
+    private boolean tAvant = false;
+    private boolean qAvant = false;
+    private boolean wAvant = false;
+    private boolean eAvant = false;
     private Camera camera;
     private Gontrand gontrand;
     private ArrayList<PoissonEnnemi> poissonEnnemis;
@@ -36,6 +41,7 @@ public class Partie {
 
     // Temps écoulé depuis l'apparition du dernier groupe d'ennemis.
     private double tempDepuisDernierGroupe = 0;
+    private double tempsDepuisDernierTir = 0;
 
     Random rnd = new Random();
 
@@ -54,39 +60,16 @@ public class Partie {
         camera = new Camera();
         projectiles = new ArrayList<>();
 
+        imageProjectileActuel = new Image("etoile.png");
+
         double x = LARGEUR_NIVEAU * (0.2 + rnd.nextDouble() * 0.6);//pos entre 1/5 et 4/5 au hasard
         double y = (MainJavaFX.HEIGHT - 83.0) / 2.0;
 
         baril = new Baril(new Point2D(x, y));
     }
 
-    public Color getCouleurFond() {
-        return couleurFond;
-    }
-
-    public void genererCouleurFond(){
-        double hue = rnd.nextDouble(190,271);
-        couleurFond = Color.hsb(hue, 0.84,1.0);
-    }
-
-    public void genererDecor(){
-        double x = 0;
-        while(x < LARGEUR_NIVEAU){
-            String imageChoisie = "decor"+rnd.nextInt(1,7)+".png";
-            decors.add(new Decor(new Point2D(x,MainJavaFX.HEIGHT-119+10),new Image(imageChoisie)));
-            x += 80+rnd.nextDouble();
-        }
-    }
-
     public void update(double deltaTemps){
-        // Activation/désactivation mode debug_D
-        boolean dMaintenant = Input.isKeyPressed(KeyCode.D);
-
-        if(dMaintenant && !dAvant){
-            modeDebug = !modeDebug;
-        }
-
-        dAvant = dMaintenant;
+        updateDebug();
 
         // Activation/désactivation mode Pause
         boolean pMaintenant = Input.isKeyPressed(KeyCode.P);
@@ -137,6 +120,7 @@ public class Partie {
                 tempDepuisDernierGroupe = 0;
             }
 
+            //gestion des vies
             for (PoissonEnnemi poisson : poissonEnnemis) {
                 poisson.update(deltaTemps);
                 if(gontrand.collisionneAvec(poisson)){
@@ -147,9 +131,19 @@ public class Partie {
                 }
             }
 
-            //clear poisson ennemi une fois collision
+            //clear poisson ennemi une fois collision ou une fois sortit de l'ecran
+            poissonEnnemis.removeIf(poisson-> gontrand.collisionneAvec(poisson)
+                    || poisson.getGauche()<camera.getPositionCamera().getX());
 
-            poissonEnnemis.removeIf(poisson-> gontrand.collisionneAvec(poisson));
+            //Gontrand peut lancer au maximum un projectile à chaque 0.5s
+            tempsDepuisDernierTir += deltaTemps;
+
+            if(Input.isKeyPressed(KeyCode.SPACE)
+                    && tempsDepuisDernierTir >= 0.5){
+
+                lancerProjectile();
+                tempsDepuisDernierTir = 0;
+            }
 
 
             for (Projectile projectile : projectiles) {
@@ -166,7 +160,7 @@ public class Partie {
                     projectile.update(deltaTemps);//update le reste des projectils en appelant leur methode update respective
                 }
             }
-            verifierCollisionsProjectiles();//
+            verifierCollisionsProjectiles();
             //met a jour les deplacements du baril en sassurant quil disparait lorsque la camerta le depasse
             if (baril != null) {
                 baril.update(deltaTemps);
@@ -195,11 +189,14 @@ public class Partie {
     }
 
     public void draw(GraphicsContext context){
+        drawDebug(context);
 
+        //decor
         for(Decor decor : decors){
             decor.draw(context,camera);
         }
 
+        //debut affichage niveau
         if(tempsAffichageNiveau > 0){
             context.setFill(Color.WHITE);
 
@@ -210,28 +207,41 @@ public class Partie {
                     MainJavaFX.HEIGHT/2.0);
         }
 
-        drawDebug(context);
-
+        //barre de vie
         double largeurVie = 150.0 * gontrand.getVies()/4.0;
         context.setFill(Color.WHITE);
         context.fillRect(20,20,largeurVie,20);
         context.setStroke(Color.WHITE);
         context.strokeRect(20,20,150,20);
 
+        //image projectile actuelle à côté de la barre de vie
+        context.drawImage(
+                imageProjectileActuel,
+                190,
+                10,
+                40,
+                40
+        );
+
+        //gontrand
         gontrand.draw(context,camera);
 
+        //poissons ennemis
         for (PoissonEnnemi poisson : poissonEnnemis) {
             poisson.draw(context, camera);
         }
 
+        //projectiles
         for (Projectile projectile : projectiles) {
             projectile.draw(context, camera);
         }//dessiner les projectiles
 
+        //baril
         if (baril != null) {
             baril.draw(context, camera);//dessiner un baril
         }
 
+        //pause
         if(pause){
             context.setFill(
                     Color.rgb(0,0,0,0.4)
@@ -255,10 +265,30 @@ public class Partie {
             );
         }
 
+        //fin de partie
         if (finDePartie) {
             context.setFill(Color.DARKRED);
+            context.setFont(Font.font(80));
             context.fillText("FIN DE PARTIE", MainJavaFX.WIDTH/2.0-250.0,MainJavaFX.HEIGHT/2.0);
 
+        }
+    }
+
+    public Color getCouleurFond() {
+        return couleurFond;
+    }
+
+    public void genererCouleurFond(){
+        double hue = rnd.nextDouble(190,271);
+        couleurFond = Color.hsb(hue, 0.84,1.0);
+    }
+
+    public void genererDecor(){
+        double x = 0;
+        while(x < LARGEUR_NIVEAU){
+            String imageChoisie = "decor"+rnd.nextInt(1,7)+".png";
+            decors.add(new Decor(new Point2D(x,MainJavaFX.HEIGHT-119+10),new Image(imageChoisie)));
+            x += 80+rnd.nextDouble();
         }
     }
 
@@ -267,76 +297,125 @@ public class Partie {
         genererDecor();
         numeroNiveau++;
         poissonEnnemis.clear();
+        projectiles.clear();
         gontrand.setPosition(new Point2D(0,100));
         gontrand.setVies(4);
         camera.setPositionCamera(new Point2D(0,0));
         tempsAffichageNiveau = 4;
-        baril = new Baril(new Point2D(0, 0));//initialiser nouveau baril
-        baril.nouveauBaril(LARGEUR_NIVEAU);//placer selon la methode nouveauBaril
+
+        //cree un baril a chauque niveau
+        double x = LARGEUR_NIVEAU * (0.2 + rnd.nextDouble() * 0.6);//pos entre 1/5 et 4/5 au hasard
+        double y = (MainJavaFX.HEIGHT - 83.0) / 2.0;
+
+        baril = new Baril(new Point2D(x, y));
+
 
     }
 
     public boolean isRetourAccueil(){
         return retourAccueil;
     }
+
     public void resetFinDePartie(){
         retourAccueil = false;
         finDePartie = false;
         tempsFinDePartie = 3;
     }
 
+    public void updateDebug(){
+        // Activation/désactivation mode debug_D
+        boolean dMaintenant = Input.isKeyPressed(KeyCode.D);
+
+        if(dMaintenant && !dAvant){
+            modeDebug = !modeDebug;
+        }
+
+        dAvant = dMaintenant;
+
+        // Restaurer vies _ R
+        boolean rMaintenant =
+                Input.isKeyPressed(KeyCode.R);
+
+        if(rMaintenant && !rAvant){
+            gontrand.setVies(4);
+        }
+
+        rAvant = rMaintenant;
+
+        // Faire passer au prochain niveau _ T
+        boolean tMaintenant =
+                Input.isKeyPressed(KeyCode.T);
+
+        if(tMaintenant && !tAvant){
+            prochainNiveau();
+        }
+
+        tAvant = tMaintenant;
+
+        //Changer type Projectile
+        if(Input.isKeyPressed(KeyCode.Q) && !qAvant){
+            typeProjectile = TypeProjectile.ETOILE;
+            imageProjectileActuel = new Image("etoile.png");
+        }
+
+        if(Input.isKeyPressed(KeyCode.W) && !wAvant){
+            typeProjectile = TypeProjectile.HIPPOCAMPES;
+            imageProjectileActuel = new Image("hippocampe.png");
+        }
+
+        if(Input.isKeyPressed(KeyCode.E) && !eAvant){
+            typeProjectile = TypeProjectile.SARDINES;
+            imageProjectileActuel = new Image("sardines.png");
+        }
+    }
+
     public void drawDebug(GraphicsContext context){
         if(modeDebug){
             context.setStroke(Color.YELLOW);
-            context.setFill(Color.YELLOW);
-            context.setFont(Font.font("Arial", 12));
+            context.strokeLine(MainJavaFX.WIDTH*0.2,0,MainJavaFX.WIDTH*0.2,MainJavaFX.HEIGHT);
             context.setLineWidth(3);
-            context.strokeLine(
-                    MainJavaFX.WIDTH*0.2,
-                    0,
-                    MainJavaFX.WIDTH*0.2,
-                    MainJavaFX.HEIGHT
-            );
 
             List<ObjetDuJeu> tousLesObjets = new ArrayList<>();
             tousLesObjets.add(gontrand);
             tousLesObjets.addAll(poissonEnnemis);
             tousLesObjets.addAll(projectiles);
-            if (baril != null) {
-                tousLesObjets.add(baril);
-            }
 
             for (ObjetDuJeu objet : tousLesObjets) {
                 var coordonEcran = camera.coordoEcran(objet.position);
-                Image img = objet.image;
                 context.strokeRect(
                         coordonEcran.getX(),
                         coordonEcran.getY(),
-                        img.getWidth(),
-                        img.getHeight()
+                        objet.getTaille().getX(),
+                        objet.getTaille().getY()
                 );
             }
 
-
-            double pourcentage = gontrand.getPosition().getX() / LARGEUR_NIVEAU * 100;
-
+            //info debug
+            context.setFill(Color.WHITE);
+            context.setFont(Font.font(15));
             context.fillText(
-                    "Poissons ennemis : " + poissonEnnemis.size(),
+                    "Poissons ennemis : " +
+                            poissonEnnemis.size(),
                     20,
                     60
             );
-
             context.fillText(
-                    "Projectiles : " + projectiles.size(),
+                    "Projectiles : " +
+                            projectiles.size(),
                     20,
-                    75
+                    80
             );
-
+            double progression =
+                    gontrand.getPosition().getX()
+                            / LARGEUR_NIVEAU
+                            * 100;
             context.fillText(
-                    String.format("Niveau parcouru : %.1f %%", pourcentage),
+                    "Progression : "
+                            + (int) progression
+                            + "%",
                     20,
-                    90
-            );//placer le texte de debuguage en dessous de la barre de vie
+                    100
+            );
         }
 
     }
@@ -418,14 +497,17 @@ public class Partie {
 
             case ETOILE:
                 typeProjectile = TypeProjectile.HIPPOCAMPES;
+                imageProjectileActuel = new Image("hippocampe.png");
                 break;
 
             case HIPPOCAMPES:
                 typeProjectile = TypeProjectile.SARDINES;
+                imageProjectileActuel = new Image("sardines.png");
                 break;
 
             case SARDINES:
                 typeProjectile = TypeProjectile.ETOILE;
+                imageProjectileActuel = new Image("etoile.png");
                 break;
         }
     }
@@ -454,6 +536,7 @@ public class Partie {
         double chargePoisson = -900;
 
         for (PoissonEnnemi poisson : poissons) {
+
             Point2D direction = position.subtract(poisson.getCentre());
 
             double distance = Math.max(1, direction.magnitude()); //calculer la distance entre le centre du poisson et la boîte de sardines(jamais sous 1)

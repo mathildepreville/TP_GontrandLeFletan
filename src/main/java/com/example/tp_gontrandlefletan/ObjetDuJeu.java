@@ -68,6 +68,10 @@ public abstract class ObjetDuJeu {
         this.position = position;
     }
 
+    public Image getImage() {
+        return image;
+    }
+
     public Point2D getVelocite() {
         return velocite;
     }
