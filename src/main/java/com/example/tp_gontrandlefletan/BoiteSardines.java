@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 
 import java.util.ArrayList;
 
+// Projectile attiré par les poissons ennemis via un champ électrique
 public class BoiteSardines extends Projectile{
 
     public static final double CHARGE = 900;

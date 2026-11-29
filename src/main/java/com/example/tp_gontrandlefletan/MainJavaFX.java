@@ -22,7 +22,7 @@ public class MainJavaFX extends Application {
 
     public static final int WIDTH = 900, HEIGHT = 520;
     private Partie partie;
-    private boolean enPause = false;
+
     @Override
     public void start(Stage stage) throws IOException {
 
@@ -38,6 +38,7 @@ public class MainJavaFX extends Application {
         GraphicsContext context = canvas.getGraphicsContext2D();
         partie = new Partie();
 
+        // Enregistre l'état des touches du clavier (enfoncées ou relâchées) dans la classe Input
         sceneJeu.setOnKeyPressed(e-> {
             Input.setKeyPressed(e.getCode(), true);
         });
@@ -46,6 +47,8 @@ public class MainJavaFX extends Application {
 
         AnimationTimer timer = new AnimationTimer() {
             private long dernierTemps = System.nanoTime();
+
+            // Boucle principale du jeu (mise à jour et affichage)
             @Override
             public void handle(long temps) {
                 double deltaTemps = (temps - dernierTemps) * 1e-9;
@@ -159,7 +162,7 @@ public class MainJavaFX extends Application {
         // Texte explicatif
         var explication = new Label(
                 "Travail remis et adapté à Raouf Babari, Graphismes adaptés de https://game-icons.net/ et de\n" +
-                        "https://openclipart.org/. Développé dans le cardre du cours 420-SF3-RE. Développement d'applications dans un \n" +
+                        "https://openclipart.org/. Développé dans le cadre du cours 420-SF3-RE. Développement d'applications dans un \n" +
                         "environnement graphique au Collège de Bois-de-Boulogne."
         );
 

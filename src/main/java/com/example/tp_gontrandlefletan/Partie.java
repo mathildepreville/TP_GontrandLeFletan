@@ -17,31 +17,29 @@ public class Partie {
     private Image imageProjectileActuel;
     private ArrayList<Decor> decors;
     private Color couleurFond;
-    private boolean retourAccueil = false;
-    private boolean finDePartie = false;
-    private double tempsFinDePartie = 3;
-    private int numeroNiveau = 1;
-    private double tempsAffichageNiveau = 4;
-    private boolean pause = false;
-    private boolean pAvant = false;
+    private boolean retourAccueil = false; //vérifie si on retourne à scene menu
+    private boolean finDePartie = false; //vérifie si fin de partie
+    private double tempsFinDePartie = 3; //temps d'affichage de fin de partie
+    private int numeroNiveau = 1; //numéro du niveau
+    private double tempsAffichageNiveau = 4; //temps d'affichage du niveau au début
+    private boolean pause = false; //vérifie si pause active
+    private boolean pAvant = false; //vérifie si déjà mode pause
     private static final double LARGEUR_NIVEAU = MainJavaFX.WIDTH*8;
-    private boolean modeDebug = false;
-    private boolean dAvant = false;
-    private boolean rAvant = false;
-    private boolean tAvant = false;
-    private boolean qAvant = false;
-    private boolean wAvant = false;
-    private boolean eAvant = false;
+    private boolean modeDebug = false; //vérifie si debug active
+    private boolean dAvant = false; //vérifie si déjà mode debug
+    private boolean rAvant = false; //vérifie si on avait déjà cliqué R
+    private boolean tAvant = false; //vérifie si on avait déjà cliqué T
+    private boolean qAvant = false; //vérifie si on avait déjà cliqué Q
+    private boolean wAvant = false; //vérifie si on avait déjà cliqué W
+    private boolean eAvant = false; //vérifie si on avait déjà cliqué E
     private Camera camera;
     private Gontrand gontrand;
     private ArrayList<PoissonEnnemi> poissonEnnemis;
     private ArrayList<Projectile> projectiles;
-    private TypeProjectile typeProjectile = TypeProjectile.ETOILE;//commence a lancer des etoiles
+    private TypeProjectile typeProjectile = TypeProjectile.ETOILE;//commence à lancer des étoiles
     private Baril baril;
-
-    // Temps écoulé depuis l'apparition du dernier groupe d'ennemis.
-    private double tempDepuisDernierGroupe = 0;
-    private double tempsDepuisDernierTir = 0;
+    private double tempDepuisDernierGroupe = 0; // Temps écoulé depuis l'apparition du dernier groupe d'ennemis.
+    private double tempsDepuisDernierTir = 0; //Temps écoulé depuis le dernier tir projectile
 
     Random rnd = new Random();
 
@@ -56,8 +54,11 @@ public class Partie {
                 new Point2D(100,100), // accélération
                 new Point2D(120,90), //taille
                 new Image("gontrand.png"));
+
         poissonEnnemis = new ArrayList<>();
+
         camera = new Camera();
+
         projectiles = new ArrayList<>();
 
         imageProjectileActuel = new Image("etoile.png");
@@ -79,9 +80,11 @@ public class Partie {
         }
         pAvant = pMaintenant;
 
+        //Afficher fin de partie 3 sec
         if(finDePartie){
             tempsFinDePartie -= deltaTemps;
 
+            //Retour à la scène ménu
             if(tempsFinDePartie <= 0){
                 retourAccueil = true;
             }
@@ -91,14 +94,19 @@ public class Partie {
 
 
         if(!pause){
+
+            //Affichage du début du niveau 4 sec
             if(tempsAffichageNiveau > 0){
                 tempsAffichageNiveau -= deltaTemps;
             }
-            // Met à jour les déplacements de Gontrand.
+
+            // Met à jour les déplacements de Gontrand
             gontrand.update(deltaTemps);
-            //faire le camera suivre gontrand
+
+            //Faire la caméra suivre gontrand
             camera.suivre(gontrand);
-            // Empêche gontrand de soritr de l'écran.
+
+            // Empêche gontrand de soritr de l'écran
             if(gontrand.getGauche()<camera.getPositionCamera().getX()){
                 gontrand.setPosition(new Point2D(camera.getPositionCamera().getX(),gontrand.getPosition().getY()));
             }
@@ -120,7 +128,7 @@ public class Partie {
                 tempDepuisDernierGroupe = 0;
             }
 
-            //gestion des vies
+            //Gestion des vies
             for (PoissonEnnemi poisson : poissonEnnemis) {
                 poisson.update(deltaTemps);
                 if(gontrand.collisionneAvec(poisson)){
@@ -131,7 +139,7 @@ public class Partie {
                 }
             }
 
-            //clear poisson ennemi une fois collision ou une fois sortit de l'ecran
+            //Clear poisson ennemi une fois collision ou une fois sortit de l'écran
             poissonEnnemis.removeIf(poisson-> gontrand.collisionneAvec(poisson)
                     || poisson.getGauche()<camera.getPositionCamera().getX());
 
@@ -144,7 +152,6 @@ public class Partie {
                 lancerProjectile();
                 tempsDepuisDernierTir = 0;
             }
-
 
             for (Projectile projectile : projectiles) {
 
@@ -161,7 +168,8 @@ public class Partie {
                 }
             }
             verifierCollisionsProjectiles();
-            //met a jour les deplacements du baril en sassurant quil disparait lorsque la camerta le depasse
+
+            //Met à jour les déplacements du baril en s'assurant qu'il disparait lorsque la caméra le dépasse
             if (baril != null) {
                 baril.update(deltaTemps);
 
@@ -180,6 +188,7 @@ public class Partie {
                 }
             }
 
+            //Démarre prochain niveau une fois victoire
             if(gontrand.getDroite()>=LARGEUR_NIVEAU){
                 prochainNiveau();
             }
@@ -191,12 +200,12 @@ public class Partie {
     public void draw(GraphicsContext context){
         drawDebug(context);
 
-        //decor
+        //Décor
         for(Decor decor : decors){
             decor.draw(context,camera);
         }
 
-        //debut affichage niveau
+        //Debut affichage niveau
         if(tempsAffichageNiveau > 0){
             context.setFill(Color.WHITE);
 
@@ -207,14 +216,14 @@ public class Partie {
                     MainJavaFX.HEIGHT/2.0);
         }
 
-        //barre de vie
+        //Barre de vie
         double largeurVie = 150.0 * gontrand.getVies()/4.0;
         context.setFill(Color.WHITE);
         context.fillRect(20,20,largeurVie,20);
         context.setStroke(Color.WHITE);
         context.strokeRect(20,20,150,20);
 
-        //image projectile actuelle à côté de la barre de vie
+        //Image projectile actuelle à côté de la barre de vie
         context.drawImage(
                 imageProjectileActuel,
                 190,
@@ -223,25 +232,25 @@ public class Partie {
                 40
         );
 
-        //gontrand
+        //Gontrand
         gontrand.draw(context,camera);
 
-        //poissons ennemis
+        //Poissons ennemis
         for (PoissonEnnemi poisson : poissonEnnemis) {
             poisson.draw(context, camera);
         }
 
-        //projectiles
+        //Projectiles
         for (Projectile projectile : projectiles) {
             projectile.draw(context, camera);
         }//dessiner les projectiles
 
-        //baril
+        //Baril
         if (baril != null) {
             baril.draw(context, camera);//dessiner un baril
         }
 
-        //pause
+        //Pause
         if(pause){
             context.setFill(
                     Color.rgb(0,0,0,0.4)
@@ -265,7 +274,7 @@ public class Partie {
             );
         }
 
-        //fin de partie
+        //Fin de partie
         if (finDePartie) {
             context.setFill(Color.DARKRED);
             context.setFont(Font.font(80));
@@ -293,14 +302,31 @@ public class Partie {
     }
 
     public void prochainNiveau(){
+        //génère couleur fond différent
         genererCouleurFond();
+
+        //génère décor
         genererDecor();
+
+        //update numéro niveau
         numeroNiveau++;
+
+        //clear list ancienne des ennemis
         poissonEnnemis.clear();
+
+        //clear projectiles anciens
         projectiles.clear();
+
+        //update gontrand position
         gontrand.setPosition(new Point2D(0,100));
+
+        //reset vies
         gontrand.setVies(4);
+
+        //reset position de la caméra
         camera.setPositionCamera(new Point2D(0,0));
+
+        //reset temps affichage
         tempsAffichageNiveau = 4;
 
         //cree un baril a chauque niveau
@@ -308,7 +334,6 @@ public class Partie {
         double y = (MainJavaFX.HEIGHT - 83.0) / 2.0;
 
         baril = new Baril(new Point2D(x, y));
-
 
     }
 
@@ -371,10 +396,12 @@ public class Partie {
 
     public void drawDebug(GraphicsContext context){
         if(modeDebug){
+            //Ligne à 20% de l'écran
             context.setStroke(Color.YELLOW);
             context.strokeLine(MainJavaFX.WIDTH*0.2,0,MainJavaFX.WIDTH*0.2,MainJavaFX.HEIGHT);
             context.setLineWidth(3);
 
+            //Rectangles autours des poissons et projectiles
             List<ObjetDuJeu> tousLesObjets = new ArrayList<>();
             tousLesObjets.add(gontrand);
             tousLesObjets.addAll(poissonEnnemis);
@@ -390,7 +417,7 @@ public class Partie {
                 );
             }
 
-            //info debug
+            //Info debug
             context.setFill(Color.WHITE);
             context.setFont(Font.font(15));
             context.fillText(
@@ -435,6 +462,7 @@ public class Partie {
 
         //Création d'un groupe de poisson ennemi
         int tailleGroupe = rnd.nextInt(1,6);
+
         for(int i = 0; i < tailleGroupe; i++){
             // Taille de l'image
             double hauteur = rnd.nextDouble(50,121);
@@ -447,6 +475,7 @@ public class Partie {
                 vitesseY = -vitesseY;
             }
 
+            //Création du poisson ennemi
             PoissonEnnemi poisson = new PoissonEnnemi(
                             new Point2D(vitesseX, vitesseY),
                             new Point2D(x+i*200, y+i*150),
@@ -468,9 +497,9 @@ public class Partie {
                 Point2D position = gontrand.getCentre()
                         .subtract(new Point2D(36 / 2.0, 35 / 2.0));
 
-                EtoileDeMer etoile = new EtoileDeMer(position);//car je ne lai pas fait dans sa classe
+                EtoileDeMer etoile = new EtoileDeMer(position);//car je ne l'ai pas fait dans sa classe
 
-                projectiles.add(etoile);//creer une etoile
+                projectiles.add(etoile);//créer une étoile
                 break;
 
             case HIPPOCAMPES:

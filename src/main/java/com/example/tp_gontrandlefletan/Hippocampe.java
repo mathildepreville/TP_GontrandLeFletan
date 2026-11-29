@@ -7,6 +7,7 @@ import javafx.scene.image.Image;
 import java.util.ArrayList;
 import java.util.Random;
 
+// Projectile lancé en trio qui se déplace vers la droite en suivant une trajectoire sinusoïdale
 public class Hippocampe extends Projectile{
 
     private double amplitude;

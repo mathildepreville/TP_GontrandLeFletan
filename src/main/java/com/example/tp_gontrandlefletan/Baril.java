@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 
 import javafx.geometry.Point2D;
 
+// Représente le baril flottant qui change le projectile de Gontrand au contact
 public class Baril extends ObjetDuJeu{
 
     private static final double PERIODE = 3.0;//nb de seconde pour une oscillation complete
@@ -61,6 +62,7 @@ public class Baril extends ObjetDuJeu{
         return false;//sinon, toucherGontrand est false
     }
 
+    // Réinitialise et replace le baril à une position aléatoire pour un nouveau niveau
     public void nouveauBaril(double largeurNiveau) {
 
         double x = largeurNiveau * (0.2 + Math.random() * 0.6);//pos entre 1/5 et 4/5 au hasard
