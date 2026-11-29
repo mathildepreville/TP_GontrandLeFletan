@@ -32,6 +32,8 @@ public class Partie {
     private boolean qAvant = false; //vérifie si on avait déjà cliqué Q
     private boolean wAvant = false; //vérifie si on avait déjà cliqué W
     private boolean eAvant = false; //vérifie si on avait déjà cliqué E
+    private boolean debugChamp = false; // Active/désactive l'affichage du champ électrique (touche F)
+    private boolean fAvant = false;     // Vérifie si on avait déjà cliqué F
     private Camera camera;
     private Gontrand gontrand;
     private ArrayList<PoissonEnnemi> poissonEnnemis;
@@ -392,6 +394,13 @@ public class Partie {
             typeProjectile = TypeProjectile.SARDINES;
             imageProjectileActuel = new Image("sardines.png");
         }
+
+        // Activation/désactivation affichage du champ électrique (touche F)
+        boolean fMaintenant = Input.isKeyPressed(KeyCode.F);
+        if (fMaintenant && !fAvant) {
+            debugChamp = !debugChamp;
+        }
+        fAvant = fMaintenant;
     }
 
     public void drawDebug(GraphicsContext context){
@@ -443,6 +452,33 @@ public class Partie {
                     20,
                     100
             );
+
+        }
+
+        // Affichage du champ électrique et de l'accélération des boîtes de sardines (touche F)
+        if(debugChamp){
+            //grille de vecteurs du champ à tous les 50px
+            for(double x = 0; x<LARGEUR_NIVEAU; x+=50){
+                for(double y = 0; y<MainJavaFX.HEIGHT; y+=50){
+                    var positonMonde = new Point2D(x,y);
+                    var positionEcran = camera.coordoEcran(positonMonde);
+
+                    //Dessine seulement si le point est visible dans la fenêtre
+                    if(positionEcran.getX()>=0 && positionEcran.getX() <= MainJavaFX.WIDTH){
+                        Point2D force = champElectrique(poissonEnnemis, positonMonde);
+                        UtilitairesDessins.dessinerVecteurForce(positionEcran,force,context);
+                    }
+                }
+            }
+
+            //Acceleration resultante pour chaque boite de sardines
+            for(Projectile projectile: projectiles){
+                if(projectile instanceof BoiteSardines boiteSardines){
+                    var positionEcran = camera.coordoEcran(boiteSardines.getCentre());
+                    UtilitairesDessins.dessinerVecteurForce(positionEcran,boiteSardines.acceleration,context);
+                }
+            }
+
         }
 
     }
@@ -561,7 +597,8 @@ public class Partie {
     public Point2D champElectrique(ArrayList<PoissonEnnemi> poissons, Point2D position) {
         Point2D champTotal = Point2D.ZERO;//commencer avec un champ nul
 
-        double k = 9e9;
+        // Constante de Coulomb adaptée à l'échelle en pixels du jeu (au lieu de 9e9 en mètres)
+        double k = 900;
         double chargePoisson = -900;
 
         for (PoissonEnnemi poisson : poissons) {
@@ -586,5 +623,4 @@ public class Partie {
     }
 
 }
-
 
